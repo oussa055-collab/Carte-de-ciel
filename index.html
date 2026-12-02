@@ -13,7 +13,7 @@ select,input[type=datetime-local]{background:#223;color:#fff;border:1px solid #5
 <div id="top"></div><div id="ec"></div><canvas id="c"></canvas>
 <div id="bar">
 <button onclick="dt(-2592e6)">−30j</button><button onclick="dt(-864e5)">−1j</button><button onclick="dt(-36e5)">−1h</button><button onclick="dt(36e5)">+1h</button><button onclick="dt(864e5)">+1j</button><button onclick="dt(2592e6)">+30j</button>
-<button onclick="T=Date.now();draw()">Maintenant</button><button id="bp" onclick="play^=1;this.classList.toggle('on')">▶</button><select id="spd" onchange="sp=+this.value"><option value="60">×60</option><option value="600" selected>×600</option><option value="1200">×1200</option><option value="1800">×1800</option></select><input type="datetime-local" id="dtl" onchange="if(this.value){T=new Date(this.value).getTime();draw()}"><button onclick="showEc()">🌑 Éclipses</button><button class="on" onclick="showM^=1;this.classList.toggle('on');draw()">Voie lactée</button>
+<button onclick="T=Date.now();draw()">Maintenant</button><button id="bp" onclick="play^=1;this.classList.toggle('on')">▶</button><select id="spd" onchange="sp=+this.value"><option value="60">×60</option><option value="600" selected>×600</option><option value="1200">×1200</option><option value="1800">×1800</option></select><input type="datetime-local" id="dtl" onchange="if(this.value){T=new Date(this.value).getTime();draw()}"><button onclick="showEc()">🌑 Éclipses</button><button class="on" onclick="showM^=1;this.classList.toggle('on');draw()">Voie lactée</button><button onclick="mf^=1;sv();draw()">⇄ VL</button><button onclick="mo=(mo+90)%360;sv();draw()">↻ VL</button><label>Lum. VL<input type="range" min=".5" max="5" step=".1" value="1.3" oninput="vlG=+this.value;draw()"></label>
 <button id="bc" class="on" onclick="showC^=1;this.classList.toggle('on');draw()">Constellations</button><button id="bn" class="on" onclick="showN^=1;this.classList.toggle('on');draw()">Noms</button><button class="on" onclick="showD^=1;this.classList.toggle('on');draw()">Objets</button><button onclick="gps()">📍 GPS</button><button onclick="tgComp(this)">🧭 Boussole</button>
 <label>Étoiles<input type="range" id="mg" min="1" max="4.5" step=".1" value="4" oninput="magLim=+this.value;draw()"></label>
 <label>Zoom<input type="range" id="zm" min=".5" max="8" step=".1" value="1" oninput="zoom=+this.value;draw()"></label>
@@ -38,7 +38,8 @@ const hm=t=>t?new Date(t).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digi
 function pr(alt,az){const ca=Math.cos(alt),v=[ca*Math.sin(az),ca*Math.cos(az),Math.sin(alt)],a=alt0*R,z0=az0*R,f=[Math.cos(a)*Math.sin(z0),Math.cos(a)*Math.cos(z0),Math.sin(a)],r=[Math.cos(z0),-Math.sin(z0),0],u=[-Math.sin(a)*Math.sin(z0),-Math.sin(a)*Math.cos(z0),Math.cos(a)],d=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=d(v,f);if(z<-.9)return null;const k=2/(1+z),sc=Math.min(W,H)*.22*zoom;return[W/2+sc*k*d(v,r),H/2-sc*k*d(v,u)]}
 function draw(){const Sn=sun(T),qs=eq(Math.cos(Sn.l),Math.sin(Sn.l),0,Sn.e),sa=hor(qs[0],qs[1],T)[0]/R,br=Math.max(0,Math.min(1,(sa+18)/18)),c=(a,b)=>Math.round(a+(b-a)*br);
 ctx.fillStyle=`rgb(${c(2,70)},${c(4,140)},${c(14,215)})`;ctx.fillRect(0,0,W,H);hits=[];
-if(showM&&br<.5){const sc=Math.min(W,H)*.22*zoom,GR=192.85948*R,GD=27.12825*R,L0=122.93192*R,rad=sc*.34;for(let l=0;l<360;l+=3){const cd=Math.cos(L0-l*R),dec=Math.asin(Math.cos(GD)*cd),ra=(GR+Math.atan2(Math.sin(L0-l*R),-Math.sin(GD)*cd))/R,h=hor(ra,dec/R,T);if(h[0]<-.1)continue;const p=pr(h[0],h[1]);if(!p)continue;const dl=Math.min(l,360-l),a=(.05+.14*Math.exp(-dl*dl/2025))*(1-br*2),gr=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);gr.addColorStop(0,`rgba(190,205,255,${a})`);gr.addColorStop(1,"rgba(190,205,255,0)");ctx.fillStyle=gr;ctx.fillRect(p[0]-rad,p[1]-rad,2*rad,2*rad)}}
+if(showM&&br<.5&&mwOK)drawMW(br);
+if(showM&&br<.5&&!mwOK){const sc=Math.min(W,H)*.22*zoom,GR=192.85948*R,GD=27.12825*R,L0=122.93192*R,rad=sc*.34;for(let l=0;l<360;l+=3){const cd=Math.cos(L0-l*R),dec=Math.asin(Math.cos(GD)*cd),ra=(GR+Math.atan2(Math.sin(L0-l*R),-Math.sin(GD)*cd))/R,h=hor(ra,dec/R,T);if(h[0]<-.1)continue;const p=pr(h[0],h[1]);if(!p)continue;const dl=Math.min(l,360-l),a=(.05+.14*Math.exp(-dl*dl/2025))*(1-br*2),gr=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);gr.addColorStop(0,`rgba(190,205,255,${a})`);gr.addColorStop(1,"rgba(190,205,255,0)");ctx.fillStyle=gr;ctx.fillRect(p[0]-rad,p[1]-rad,2*rad,2*rad)}}
 ctx.strokeStyle="#6a8";ctx.lineWidth=1.5;ctx.beginPath();let st=0;for(let a=0;a<=360;a+=3){const p=pr(0,a*R);if(!p){st=0;continue}st?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);st=1}ctx.stroke();
 ctx.font="bold 14px sans-serif";ctx.fillStyle="#8fa";[["N",0],["E",90],["S",180],["O",270]].forEach(l=>{const p=pr(3*R,l[1]*R);if(p)ctx.fillText(l[0],p[0]-4,p[1])});
 stars.forEach(s=>{const h=hor(s.ra,s.dec,T);s.al=h[0];s.p=pr(h[0],h[1])});
@@ -60,6 +61,73 @@ const wr=x=>{x=x%(2*Math.PI);return x<0?x+2*Math.PI:x};
 function elo(t,tg){const q=mLL(t),d=wr(q.lo-q.l-tg);return d>Math.PI?d-2*Math.PI:d}
 function eclipses(){const out=[],t0=T,st=12*36e5;for(const tg of[0,Math.PI]){let p=elo(t0,tg);for(let t=t0+st;t<t0+800*864e5;t+=st){const c=elo(t,tg);if(p<0&&c>=0&&Math.abs(c-p)<1){let a=t-st,b=t;for(let i=0;i<20;i++){const m=(a+b)/2;elo(m,tg)<0?a=m:b=m}const tm=(a+b)/2,la=Math.abs(mLL(tm).la/R),sol=tg==0;if(la<(sol?1.55:1.0))out.push({t:tm,sol,la})}p=c}}return out.sort((x,y)=>x.t-y.t).slice(0,6)}
 function showEc(){const el=document.getElementById("ec");if(el.style.display=="block"){el.style.display="none";return}const L=eclipses();el.innerHTML="<b>Prochaines éclipses (calcul approximatif, vérifie avec la NASA)</b><br>"+L.map(e=>{const r=getRD({k:1,n:e.sol?"Soleil":"Lune"})(e.t),v=hor(r[0],r[1],e.t)[0]>0,ty=e.sol?(e.la<.35?"centrale/annulaire":"partielle"):(e.la<.4?"totale":"partielle");return `<div><button onclick="T=${Math.round(e.t)};draw()">${new Date(e.t).toLocaleString("fr",{dateStyle:"medium",timeStyle:"short"})}</button> ${e.sol?"☀️ solaire":"🌙 lunaire"} ${ty} · ${v?"visible d'ici":"non visible d'ici"}</div>`}).join("")||"Aucune dans les 2 ans.";el.style.display="block"}
+let galM=0,vlG=1.3,mwOK=0,mwData=null,TW=0,TH=0,ni=0,mf=0,mo=0;try{mf=+localStorage.mf||0;mo=+localStorage.mo||0}catch(e){}
+const sv=()=>{try{localStorage.mf=mf;localStorage.mo=mo}catch(e){}},mwc=document.createElement("canvas"),mwx=mwc.getContext("2d"),mwImg=new Image(),mwNames=[["eso0932a.jpg",1],["milkyway_gal.jpg",1],["milkyway.jpg",0],["8k_stars_milky_way.jpg",0],["starmap_2020_4k_print.jpg",0]];
+mwImg.onload=()=>{galM=mwNames[ni][1];if(initGL(mwImg)){mwOK=1;draw();return}const k=Math.min(1,4096/mwImg.width),c=document.createElement("canvas");TW=c.width=Math.round(mwImg.width*k);TH=c.height=Math.round(mwImg.height*k);const x=c.getContext("2d");x.drawImage(mwImg,0,0,TW,TH);try{mwData=x.getImageData(0,0,TW,TH).data}catch(e){mwData=null}mwOK=!!mwData;draw()};
+mwImg.onerror=()=>{if(++ni<mwNames.length)mwImg.src=mwNames[ni][0]};mwImg.src=mwNames[0][0];
+function galConv(ra,dec){const aG=192.85948*R,dG=27.12825*R,lN=122.93192*R,d=ra-aG,sb=Math.sin(dec)*Math.sin(dG)+Math.cos(dec)*Math.cos(dG)*Math.cos(d),l=lN-Math.atan2(Math.cos(dec)*Math.sin(d),Math.sin(dec)*Math.cos(dG)-Math.cos(dec)*Math.sin(dG)*Math.cos(d));return[l/R,Math.asin(Math.max(-1,Math.min(1,sb)))/R]}
+function drawMWcpu(br){const w=Math.ceil(W/3),h=Math.ceil(H/3);if(mwc.width!=w||mwc.height!=h){mwc.width=w;mwc.height=h}
+const im=mwx.createImageData(w,h),o=im.data,D=mwData,sc=Math.min(W,H)*.22*zoom,a0=alt0*R,z0=az0*R,f0=Math.cos(a0)*Math.sin(z0),f1=Math.cos(a0)*Math.cos(z0),f2=Math.sin(a0),r0=Math.cos(z0),r1=-Math.sin(z0),u0=-Math.sin(a0)*Math.sin(z0),u1=-Math.sin(a0)*Math.cos(z0),u2=Math.cos(a0),lst=(280.46061837+360.98564736629*(jd(T)-2451545)+lon)*R,sph=Math.sin(lat*R),cph=Math.cos(lat*R),g=vlG*(1-br*2);
+for(let j=0;j<h;j++){const Y=-((j+.5)*H/h-H/2)/sc;for(let i=0;i<w;i++){const X=((i+.5)*W/w-W/2)/sc,q=X*X+Y*Y,k=(4+q)/4,z=(4-q)/(4+q),xr=X/k,yu=Y/k,vE=xr*r0+yu*u0+z*f0,vN=xr*r1+yu*u1+z*f1,vU=yu*u2+z*f2;if(vU<-.02)continue;const fa=Math.min(1,(vU+.02)/.06),ha=Math.atan2(-vE,vU*cph-vN*sph),dec=Math.asin(Math.max(-1,Math.min(1,vU*sph+vN*cph)));let rr,dd=dec/R;if(galM){const q=galConv(lst-ha,dec);rr=(q[0]+mo)%360;dd=q[1]}else rr=((lst-ha)/R+mo)%360;if(rr<0)rr+=360;if(rr>180)rr-=360;
+const u=mf?.5+rr/360:.5-rr/360,fx=u*TW-.5,fy=(.5-dd/180)*TH-.5,x0=Math.floor(fx),y0=Math.floor(fy),dx=fx-x0,dy=fy-y0,xa=((x0%TW)+TW)%TW,xb=(xa+1)%TW,ya=Math.max(0,Math.min(TH-1,y0)),yb=Math.max(0,Math.min(TH-1,y0+1)),i0=(ya*TW+xa)*4,i1=(ya*TW+xb)*4,i2=(yb*TW+xa)*4,i3=(yb*TW+xb)*4,m=fa*g,w0=(1-dx)*(1-dy)*m,w1=dx*(1-dy)*m,w2=(1-dx)*dy*m,w3=dx*dy*m,t=(j*w+i)*4;
+o[t]=D[i0]*w0+D[i1]*w1+D[i2]*w2+D[i3]*w3;o[t+1]=D[i0+1]*w0+D[i1+1]*w1+D[i2+1]*w2+D[i3+1]*w3;o[t+2]=D[i0+2]*w0+D[i1+2]*w1+D[i2+2]*w2+D[i3+2]*w3;o[t+3]=255}}
+mwx.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation="lighter";ctx.imageSmoothingEnabled=true;ctx.drawImage(mwc,0,0,W,H);ctx.restore()}
+let glc=null,gl=null,glP=null,glT=0,gU={},gTx=[null,null],hasB=0,hasO=0;
+const VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const FS=`#version 300 es
+precision highp float;
+uniform vec2 res;uniform float sc,lst,sph,cph,g,mo,mf,gal,hasB,hasO;uniform vec3 f,r,u;uniform sampler2D tx,ov;
+out vec4 o;
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
+ float X=(p.x-res.x*.5)/sc,Y=-(p.y-res.y*.5)/sc,q=X*X+Y*Y,k=(4.+q)/4.,z=(4.-q)/(4.+q);
+ vec3 v=(X/k)*r+(Y/k)*u+z*f;
+ if(v.z<-.02){o=vec4(0.,0.,0.,1.);return;}
+ float fa=clamp((v.z+.02)/.06,0.,1.);
+ float ha=atan(-v.x,v.z*cph-v.y*sph);
+ float dec=asin(clamp(v.z*sph+v.y*cph,-1.,1.));
+ float ra=lst-ha;
+ float dd=ra-3.366033,sb=sin(dec)*0.455984+cos(dec)*0.889988*cos(dd);
+ float gb=degrees(asin(clamp(sb,-1.,1.)));
+ float glon=degrees(2.145567-atan(cos(dec)*sin(dd),sin(dec)*0.889988-cos(dec)*0.455984*cos(dd)));
+ glon=mod(glon+180.,360.)-180.;
+ vec2 wv=vec2((34.-glon)/64.,(30.-gb)/58.);
+ vec2 gxo=dFdx(wv),gyo=dFdy(wv);
+ float lo=degrees(ra),la=degrees(dec);
+ if(gal>.5){lo=glon;la=gb;}
+ float rr=mod(lo+mo,360.);if(rr>180.)rr-=360.;
+ float uu=mf>.5?.5+rr/360.:.5-rr/360.;
+ float vv=.5-la/180.;
+ vec2 A=vec2(uu,vv),B=vec2(fract(uu+.5)-.5,vv),gx,gy;
+ if(fwidth(A.x)<=fwidth(B.x)){gx=dFdx(A);gy=dFdy(A);}else{gx=dFdx(B);gy=dFdy(B);}
+ vec3 col=vec3(0.);
+ if(hasB>.5)col=textureGrad(tx,A,gx,gy).rgb*fa*g;
+ vec4 oc=textureGrad(ov,wv,gxo,gyo);
+ float inw=(hasO>.5&&wv.x>0.&&wv.x<1.&&wv.y>0.&&wv.y<1.)?oc.a:0.;
+ col=mix(col,oc.rgb*fa*g*.75,inw);
+ o=vec4(col,1.);
+}`;
+function glBoot(){if(gl)return 1;try{glc=document.createElement("canvas");gl=glc.getContext("webgl2",{preserveDrawingBuffer:true,antialias:false});if(!gl)return 0;
+const mk=(t,src)=>{const sh=gl.createShader(t);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(sh);return sh};
+glP=gl.createProgram();gl.attachShader(glP,mk(gl.VERTEX_SHADER,VS));gl.attachShader(glP,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glP);if(!gl.getProgramParameter(glP,gl.LINK_STATUS))throw 1;
+["res","sc","lst","sph","cph","g","mo","mf","gal","hasB","hasO","f","r","u","tx","ov"].forEach(n=>gU[n]=gl.getUniformLocation(glP,n));
+const z=new Uint8Array([0,0,0,255]);for(let i=0;i<2;i++){gTx[i]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gTx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,z)}
+return 1}catch(e){gl=null;return 0}}
+function glTex(img,i){try{const k=Math.min(1,gl.getParameter(gl.MAX_TEXTURE_SIZE)/Math.max(img.width,img.height),8192/img.width);let src=img;if(k<1){const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);src=c}
+gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gTx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i?gl.CLAMP_TO_EDGE:gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+const an=gl.getExtension("EXT_texture_filter_anisotropic");if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+return gl.getError()===0?1:0}catch(e){return 0}}
+function initGL(img){if(!glBoot()||!glTex(img,0))return 0;hasB=1;glT=1;return 1}
+function initOv(img){if(!glBoot()||!glTex(img,1))return 0;hasO=1;glT=1;mwOK=1;return 1}
+function drawGL(br){const s=Math.min(devicePixelRatio||1,2),w=Math.round(W*s),h=Math.round(H*s);if(glc.width!=w||glc.height!=h){glc.width=w;glc.height=h}
+const a0=alt0*R,z0=az0*R;gl.viewport(0,0,w,h);gl.useProgram(glP);
+gl.uniform2f(gU.res,w,h);gl.uniform1f(gU.sc,Math.min(W,H)*.22*zoom*s);gl.uniform1f(gU.lst,(((280.46061837+360.98564736629*(jd(T)-2451545)+lon)%360+360)%360)*R);gl.uniform1f(gU.sph,Math.sin(lat*R));gl.uniform1f(gU.cph,Math.cos(lat*R));gl.uniform1f(gU.g,vlG*(1-br*2));gl.uniform1f(gU.mo,mo);gl.uniform1f(gU.mf,mf);gl.uniform1f(gU.gal,galM);
+gl.uniform3f(gU.f,Math.cos(a0)*Math.sin(z0),Math.cos(a0)*Math.cos(z0),Math.sin(a0));gl.uniform3f(gU.r,Math.cos(z0),-Math.sin(z0),0);gl.uniform3f(gU.u,-Math.sin(a0)*Math.sin(z0),-Math.sin(a0)*Math.cos(z0),Math.cos(a0));gl.uniform1i(gU.tx,0);gl.uniform1i(gU.ov,1);gl.uniform1f(gU.hasB,hasB);gl.uniform1f(gU.hasO,hasO);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gTx[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gTx[1]);
+gl.drawArrays(gl.TRIANGLES,0,3);ctx.save();ctx.globalCompositeOperation="lighter";ctx.imageSmoothingEnabled=true;ctx.drawImage(glc,0,0,W,H);ctx.restore()}
+function drawMW(br){glT?drawGL(br):drawMWcpu(br)}
+const ovImg=new Image();ovImg.onload=()=>{initOv(ovImg);draw()};ovImg.src="vl_overlay.webp";
 function dt(x){T+=x;draw()}
 function gps(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;draw()},()=>alert("GPS indisponible"))}
 function rs(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
