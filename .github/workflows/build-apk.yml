@@ -17,7 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Preparer le site
         run: |
           mkdir -p www
@@ -29,4 +28,13 @@ jobs:
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Carte du ciel" com.oussa.cartedeciel --web-dir=www
           npx cap add android
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /></manifest>#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Compiler
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Publier
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Carte du ciel (APK ${{ github.run_number }})
+          files: android/app/build/outputs/apk/debug/app-debug.apk
