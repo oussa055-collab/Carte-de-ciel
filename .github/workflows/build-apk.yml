@@ -17,6 +17,39 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Cle de signature fixe (meme cle a chaque build = mise a jour sans desinstaller)
+        run: |
+          if [ ! -f cdc.keystore ]; then
+            keytool -genkeypair -keystore cdc.keystore -storepass cdcsky2026 -keypass cdcsky2026 -alias cdc -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=CarteDuCiel"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add cdc.keystore
+            git commit -m "Cle de signature"
+            git push
+          fi
+      - name: Cache carte NASA
+        id: nasa
+        uses: actions/cache@v4
+        with:
+          path: milkyway_nasa.jpg
+          key: nasa-starmap-8k-v1
+      - name: Carte NASA Deep Star Maps 2020 (EXR vers JPG)
+        if: steps.nasa.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          pip install opencv-python-headless numpy
+          curl -L -f -o starmap_2020_8k.exr https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr
+          python3 - <<'PY'
+          import os
+          os.environ["OPENCV_IO_ENABLE_OPENEXR"]="1"
+          import cv2, numpy as np
+          im=cv2.imread("starmap_2020_8k.exr", cv2.IMREAD_UNCHANGED)
+          im=np.clip(im[:,:,:3].astype(np.float32),0,None)
+          hi=np.percentile(im.mean(axis=2)[::4,::4],99.7)
+          im=np.clip(im/hi,0,1)**(1/2.2)
+          cv2.imwrite("milkyway_nasa.jpg",(im*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,93])
+          PY
+          rm -f starmap_2020_8k.exr
       - name: Preparer le site
         run: |
           mkdir -p www
@@ -29,6 +62,20 @@ jobs:
           npx cap init "Carte du ciel" com.oussa.cartedeciel --web-dir=www
           npx cap add android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cat >> android/app/build.gradle <<'GR'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file("../../cdc.keystore")
+                      storePassword "cdcsky2026"
+                      keyAlias "cdc"
+                      keyPassword "cdcsky2026"
+                  }
+              }
+          }
+          GR
           npx cap sync android
       - name: Compiler
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
