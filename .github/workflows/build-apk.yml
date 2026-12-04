@@ -37,19 +37,34 @@ jobs:
         if: steps.nasa.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
           pip install opencv-python-headless numpy
           curl -L -f -o starmap_2020_8k.exr https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr
+          convert -limit memory 4GiB -limit map 4GiB -limit disk 8GiB starmap_2020_8k.exr -define quantum:format=floating-point -depth 32 -endian LSB starmap.pfm || true
           python3 - <<'PY'
           import os
           os.environ["OPENCV_IO_ENABLE_OPENEXR"]="1"
-          import cv2, numpy as np
-          im=cv2.imread("starmap_2020_8k.exr", cv2.IMREAD_UNCHANGED)
-          im=np.clip(im[:,:,:3].astype(np.float32),0,None)
+          import numpy as np, cv2
+          im=None
+          if os.path.exists("starmap.pfm"):
+              d=open("starmap.pfm","rb").read()
+              p=d.split(b"\n",3)
+              w,h=map(int,p[1].split())
+              sc=float(p[2])
+              v=np.frombuffer(p[3],dtype="<f4" if sc<0 else ">f4")
+              im=v[:w*h*3].reshape(h,w,3)[::-1].copy()
+              print("lu via PFM",w,h)
+          if im is None:
+              im=cv2.imread("starmap_2020_8k.exr",cv2.IMREAD_UNCHANGED)[:,:,2::-1]
+              print("lu via OpenCV")
+          im=np.clip(im.astype(np.float32),0,None)
           hi=np.percentile(im.mean(axis=2)[::4,::4],99.7)
+          print("blanc =",hi)
           im=np.clip(im/hi,0,1)**(1/2.2)
-          cv2.imwrite("milkyway_nasa.jpg",(im*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,93])
+          cv2.imwrite("milkyway_nasa.jpg",(im[:,:,::-1]*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,93])
           PY
-          rm -f starmap_2020_8k.exr
+          rm -f starmap_2020_8k.exr starmap.pfm
       - name: Preparer le site
         run: |
           mkdir -p www
