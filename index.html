@@ -228,9 +228,10 @@ function resetAdj(){hzS=0;azS=0;rampS=0;syncSl()}
 function syncSl(){const a=document.getElementById("hz"),b=document.getElementById("cp"),c=document.getElementById("cp2");if(a)a.value=hzS;if(b)b.value=azS;if(c)c.value=azS}
 function saveLv(){try{if(lkey)localStorage["lv_"+lkey]=JSON.stringify([hzS,rampS,azS])}catch(e){}}
 function pickLand(v){resetAdj();if(v=="none"){showL=0;syncL();lcur=v;draw();return}if(v=="custom"){document.getElementById("lfile").click();return}showL=1;syncL();lcur=v;try{localStorage.ls=v}catch(e){}loadLand(LANDS[+v])}
-function onFile(f){if(!f)return;resetAdj();const im=new Image();landMsg="paysage: chargement…";im.onload=()=>{showL=1;syncL();applyLand(im,{n:"ma photo"});lcur="custom";document.getElementById("lsel").value="custom";draw()};im.onerror=()=>{landMsg="paysage: photo illisible";draw()};im.src=URL.createObjectURL(f)}
+function loadCustom(f){resetAdj();const im=new Image();landMsg="paysage: chargement…";im.onload=()=>{showL=1;syncL();applyLand(im,{n:"ma photo"});lcur="custom";document.getElementById("lsel").value="custom";draw()};im.onerror=()=>{landMsg="paysage: photo illisible";draw()};im.src=URL.createObjectURL(f)}
+function onFile(f){if(!f)return;try{IDB.put("__land",f);localStorage.ls="custom"}catch(e){}loadCustom(f)}
 fillSel();let ls0="0";try{ls0=localStorage.ls||"0"}catch(e){}
-fetch("paysages.json").then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))LANDS=LANDS.concat(a.filter(x=>x&&x.n&&x.f))}).catch(()=>{}).then(()=>{const i=+ls0;if(i>0&&LANDS[i])lcur=String(i);fillSel();loadLand(LANDS[LANDS[i]?i:0])});
+fetch("paysages.json").then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))LANDS=LANDS.concat(a.filter(x=>x&&x.n&&x.f))}).catch(()=>{}).then(()=>{if(ls0=="custom"){fillSel();IDB.get("__land").then(b=>b?loadCustom(b):loadLand(LANDS[0])).catch(()=>loadLand(LANDS[0]));return}const i=+ls0;if(i>0&&LANDS[i])lcur=String(i);fillSel();loadLand(LANDS[LANDS[i]?i:0])});
 
 function drawDSO(o){const h=hor(o.ra,o.dec,T);if(h[0]<0)return;const p=pr(h[0],h[1]);if(!p)return;const r=Math.max(4,(9-o.m)*1.1)*Math.sqrt(Math.min(zoom,9))*.8,k=o.s;ctx.strokeStyle=DC[o.c]||"#9cf";ctx.lineWidth=1.3;ctx.beginPath();
 if(k=="g")ctx.ellipse(p[0],p[1],r*1.4,r*.7,-.5,0,7);else if(k=="n")ctx.rect(p[0]-r,p[1]-r,2*r,2*r);else if(k=="G"){ctx.arc(p[0],p[1],r,0,7);ctx.moveTo(p[0]-r,p[1]);ctx.lineTo(p[0]+r,p[1]);ctx.moveTo(p[0],p[1]-r);ctx.lineTo(p[0],p[1]+r)}else{ctx.setLineDash([3,2]);ctx.arc(p[0],p[1],r,0,7)}
@@ -393,7 +394,7 @@ const R=Math.PI/180,O=c.om*R,w=c.w*R,i=c.i*R,co=Math.cos(O),so=Math.sin(O),cw=Ma
 return[x*(co*cw-so*sw*ci)-y*(co*sw+so*cw*ci),x*(so*cw+co*sw*ci)-y*(so*sw-co*cw*ci),x*sw*si+y*cw*si]}
 
 const COMETS_URL="https://raw.githubusercontent.com/oussa055-collab/Carte-de-ciel/main/comets.json";
-let COM=[],showCom=1,comMax=10,comInfo="";
+var COM=[],showCom=1,comMax=10,comInfo="";
 try{comMax=+localStorage.comMax||10}catch(e){}
 function cometPos(c,t){const jdt=jd(t),Sn=sun(t),H=cometVec(c,jdt),p=(jdt-2451545)/36525*1.396971*R,cp=Math.cos(p),sp=Math.sin(p),Hx=H[0]*cp-H[1]*sp,Hy=H[0]*sp+H[1]*cp,Hz=H[2],G=[Hx+Sn.r*Math.cos(Sn.l),Hy+Sn.r*Math.sin(Sn.l),Hz],r=Math.hypot(Hx,Hy,Hz),D=Math.hypot(G[0],G[1],G[2]),q=eq(G[0],G[1],G[2],Sn.e),m=(c.M1===null||c.M1===undefined)?99:c.M1+5*Math.log10(D)+(c.K1==null?10:c.K1)*Math.log10(r);return{ra:q[0],dec:q[1],m,r,D,G,Hn:[Hx/r,Hy/r,Hz/r],e:Sn.e}}
 function drawComets(br){if(!showCom||!COM.length||br>.55)return;ctx.save();ctx.font="bold 12px sans-serif";const zs=Math.sqrt(Math.min(zoom,9));
