@@ -11,7 +11,7 @@ button.on{background:#358}
 label{display:flex;align-items:center;gap:4px;font-size:12px}
 input[type=range]{width:100px}
 select,input[type=datetime-local]{background:#223;color:#fff;border:1px solid #556;border-radius:8px;padding:6px;font-size:12px}
-#ec{display:none;position:fixed;top:90px;left:8px;right:8px;background:#000e;padding:8px;border-radius:8px;line-height:2.2;max-height:50%;overflow:auto}
+#cmp{display:none;position:fixed;top:90px;left:8px;right:8px;background:#000e;padding:8px;border-radius:8px;line-height:1.9;max-height:60%;overflow:auto;z-index:5}#cmp .ci{display:block;width:100%;text-align:left;margin:2px 0}#cmt{display:none;position:fixed;left:8px;right:8px;bottom:150px;background:#1b3a57f2;border:1px solid #6af;padding:10px;border-radius:10px;z-index:6;font-size:14px}#ec{display:none;position:fixed;top:90px;left:8px;right:8px;background:#000e;padding:8px;border-radius:8px;line-height:2.2;max-height:50%;overflow:auto}
 
 #lvl{display:none;position:fixed;left:6px;right:6px;bottom:100px;background:#000e;border:1px solid #58a;border-radius:10px;padding:8px;line-height:1.5;z-index:5}
 #lvl .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
@@ -20,7 +20,7 @@ select,input[type=datetime-local]{background:#223;color:#fff;border:1px solid #5
 #bd canvas{width:min(78vw,340px);height:min(78vw,340px);display:block;margin:0 auto}
 #bd .t{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px}
 </style></head><body>
-<div id="top"></div><div id="bd"><div id="bdi"></div><canvas id="bdc" width="320" height="320"></canvas><div class="t"><button id="bsp" onclick="cardSpin()">▶ Rotation</button><button onclick="closeCard()">✕ Fermer</button></div><div id="bdx" style="font-size:11px;opacity:.75;margin-top:4px"></div></div><div class="hd" id="hA">A</div><div class="hd" id="hB">B</div><div id="lvl"><b>📐 Niveler le paysage</b><br><small>Glisse <b>A</b> et <b>B</b> vers le haut ou le bas (un doigt) jusqu'à ce que la ligne de mer soit continue au niveau de la coupure. Le reste du ciel se déplace normalement.</small><div class="r"><button onclick="autoLevel()">⚡ Auto</button><button onclick="gotoSeam()">↦ Aller à la coupure</button><label>Cap<input type="range" id="cp2" min="-180" max="180" step="1" value="0" oninput="azS=+this.value;document.getElementById('cp').value=this.value;draw()"></label><button onclick="levelOff()">✔ Terminé</button></div></div><div id="ec"></div><canvas id="c"></canvas>
+<div id="top"></div><div id="bd"><div id="bdi"></div><canvas id="bdc" width="320" height="320"></canvas><div class="t"><button id="bsp" onclick="cardSpin()">▶ Rotation</button><button onclick="closeCard()">✕ Fermer</button></div><div id="bdx" style="font-size:11px;opacity:.75;margin-top:4px"></div></div><div class="hd" id="hA">A</div><div class="hd" id="hB">B</div><div id="lvl"><b>📐 Niveler le paysage</b><br><small>Glisse <b>A</b> et <b>B</b> vers le haut ou le bas (un doigt) jusqu'à ce que la ligne de mer soit continue au niveau de la coupure. Le reste du ciel se déplace normalement.</small><div class="r"><button onclick="autoLevel()">⚡ Auto</button><button onclick="gotoSeam()">↦ Aller à la coupure</button><label>Cap<input type="range" id="cp2" min="-180" max="180" step="1" value="0" oninput="azS=+this.value;document.getElementById('cp').value=this.value;draw()"></label><button onclick="levelOff()">✔ Terminé</button></div></div><div id="ec"></div><div id="cmp"></div><div id="cmt" onclick="this.style.display='none';showComets()"></div><canvas id="c"></canvas>
 <div id="st">
 <div class="sec"><b>Catalogues</b>
 <button id="bmes" class="on" onclick="showMes^=1;this.classList.toggle('on');draw()">Messier (110)</button><button id="bngc" class="on" onclick="showNG^=1;this.classList.toggle('on');draw()">NGC / IC</button><button onclick="loadNGC()">⬇ NGC/IC complet (en ligne)</button><div id="ngcs"></div>
@@ -50,7 +50,7 @@ select,input[type=datetime-local]{background:#223;color:#fff;border:1px solid #5
 <div id="bar">
 <div class="row"><button onclick="dt(-2592e6)">−30j</button><button onclick="dt(-864e5)">−1j</button><button onclick="dt(-36e5)">−1h</button><button onclick="dt(36e5)">+1h</button><button onclick="dt(864e5)">+1j</button><button onclick="dt(2592e6)">+30j</button>
 <button onclick="T=Date.now();draw()">Maintenant</button><button id="bp" onclick="play^=1;this.classList.toggle('on')">▶</button><select id="spd" onchange="sp=+this.value"><option value="60">×60</option><option value="600" selected>×600</option><option value="1200">×1200</option><option value="1800">×1800</option></select><input type="datetime-local" id="dtl" onchange="if(this.value){T=new Date(this.value).getTime();draw()}"></div>
-<div class="row"><button id="bs" onclick="togSt()">⚙ Réglages</button><button id="bnight" onclick="togNight()">🌙 Nuit</button><button onclick="levelOn()">📐 Niveler</button><button onclick="openSel()">🔍 Détail</button><button onclick="showEc()">🌑 Éclipses</button><button id="bc" class="on" onclick="showC^=1;this.classList.toggle('on');draw()">Constellations</button><button id="bn" class="on" onclick="showN^=1;this.classList.toggle('on');draw()">Noms</button><button class="on" onclick="showD^=1;this.classList.toggle('on');draw()">Objets</button><button onclick="gps()">📍 GPS</button><button onclick="tgComp(this)">🧭 Boussole</button></div>
+<div class="row"><button id="bs" onclick="togSt()">⚙ Réglages</button><button id="bnight" onclick="togNight()">🌙 Nuit</button><button onclick="levelOn()">📐 Niveler</button><button onclick="openSel()">🔍 Détail</button><button id="bcom" onclick="showComets()">☄️ Comètes</button><button onclick="showEc()">🌑 Éclipses</button><button id="bc" class="on" onclick="showC^=1;this.classList.toggle('on');draw()">Constellations</button><button id="bn" class="on" onclick="showN^=1;this.classList.toggle('on');draw()">Noms</button><button class="on" onclick="showD^=1;this.classList.toggle('on');draw()">Objets</button><button onclick="gps()">📍 GPS</button><button onclick="tgComp(this)">🧭 Boussole</button></div>
 </div>
 <script>
 const R=Math.PI/180,ctx=document.getElementById("c").getContext("2d"),cv=document.getElementById("c");
@@ -69,7 +69,7 @@ function eq(x,y,z,e){const Y=y*Math.cos(e)-z*Math.sin(e),Z=y*Math.sin(e)+z*Math.
 function sun(t){const n=jd(t)-2451545,q=(357.528+.9856003*n)*R;return{l:(280.46+.9856474*n+1.915*Math.sin(q)+.02*Math.sin(2*q))*R,e:(23.4393-3.6e-7*n)*R,r:1.00014-.01671*Math.cos(q)-.00014*Math.cos(2*q)}}
 function planet(p,t,Sn){const d=jd(t)-2451543.5,a=p[7],N=(p[1]+p[2]*d)*R,i=(p[3]+p[4]*d)*R,w=(p[5]+p[6]*d)*R,e=p[8]+p[9]*d,M=(p[10]+p[11]*d)*R;let E=M+e*Math.sin(M)*(1+e*Math.cos(M));for(let k=0;k<4;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));const xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E),u=Math.atan2(yv,xv)+w,r=Math.hypot(xv,yv);return eq(r*(Math.cos(N)*Math.cos(u)-Math.sin(N)*Math.sin(u)*Math.cos(i))+Sn.r*Math.cos(Sn.l),r*(Math.sin(N)*Math.cos(u)+Math.cos(N)*Math.sin(u)*Math.cos(i))+Sn.r*Math.sin(Sn.l),r*Math.sin(u)*Math.sin(i),Sn.e)}
 function bodies(t){const Sn=sun(t),B=[];let q=eq(Math.cos(Sn.l),Math.sin(Sn.l),0,Sn.e);B.push({n:"Soleil",ra:q[0],dec:q[1],col:"#ffd24a",sz:9,k:"s"});const n=jd(t)-2451545,Ml=(134.963+13.064993*n)*R,F=(93.272+13.22935*n)*R,lo=(218.316+13.176396*n)*R+6.289*R*Math.sin(Ml),la=5.128*R*Math.sin(F);q=eq(Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la),Sn.e);B.push({n:"Lune",ra:q[0],dec:q[1],col:"#eee",sz:8,k:"m",ill:(1-Math.cos(lo-Sn.l))/2});PL.forEach(p=>{q=planet(p,t,Sn);B.push({n:p[0],ra:q[0],dec:q[1],col:p[12],sz:p[13],k:"p"})});return B}
-const getRD=o=>o.k?(t=>{const b=bodies(t).find(x=>x.n==o.n);return[b.ra,b.dec]}):(()=>[o.ra,o.dec]);
+const getRD=o=>o.k=="c"?(t=>{const q=cometPos(o.cm,t);return[q.ra,q.dec]}):o.k?(t=>{const b=bodies(t).find(x=>x.n==o.n);return[b.ra,b.dec]}):(()=>[o.ra,o.dec]);
 function rise(f,h0){const s=new Date(T);s.setHours(0,0,0,0);const t0=+s;let a=null,b=null,p=null;for(let m=0;m<=1440;m+=10){const t=t0+m*6e4,r=f(t),h=hor(r[0],r[1],t)[0]/R-h0;if(p!==null){if(p<0&&h>=0&&a===null)a=t0+(m-10-10*p/(h-p))*6e4;if(p>=0&&h<0&&b===null)b=t0+(m-10+10*p/(p-h))*6e4}p=h}return[a,b]}
 const hm=t=>t?new Date(t).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"}):"—";
 function pr(alt,az){const ca=Math.cos(alt),v=[ca*Math.sin(az),ca*Math.cos(az),Math.sin(alt)],a=alt0*R,z0=az0*R,f=[Math.cos(a)*Math.sin(z0),Math.cos(a)*Math.cos(z0),Math.sin(a)],r=[Math.cos(z0),-Math.sin(z0),0],u=[-Math.sin(a)*Math.sin(z0),-Math.sin(a)*Math.cos(z0),Math.cos(a)],d=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=d(v,f);if(z<-.9)return null;const k=2/(1+z),sc=Math.min(W,H)*.22*zoom;return[W/2+sc*k*d(v,r),H/2-sc*k*d(v,u)]}
@@ -86,12 +86,12 @@ stars.forEach(s=>{if(!s.p||s.al<0||s.m>lim)return;const r=Math.max(.8,(5-s.m)*.8
 if(showD&&br<.5){ctx.font="11px sans-serif";if(showMes)dso.forEach(drawDSO);if(showNG){const lim=Math.max(6,Math.min(13,8.5+2.4*Math.log2(zoom)));ngc.forEach(o=>{if(o.m<=lim)drawDSO(o)})}}
 ctx.font="bold 12px sans-serif";
 bodies(T).forEach(b=>{const h=hor(b.ra,b.dec,T);if(h[0]<0)return;const p=pr(h[0],h[1]);if(!p)return;const r=b.sz*Math.sqrt(Math.min(zoom,9));if(b.k=="s"){ctx.fillStyle="rgba(255,210,70,.3)";ctx.beginPath();ctx.arc(p[0],p[1],r*2,0,7);ctx.fill()}if(!drawBodySprite(b,p,r)){ctx.globalAlpha=b.k=="m"?.35+.65*b.ill:1;ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.globalAlpha=1}ctx.fillStyle="#ffd";ctx.fillText(b.n,p[0]+r+3,p[1]+4);b.al=h[0];hits.push({o:b,x:p[0],y:p[1]})});
-drawLand(br);lbl();info(sa);lvlUpd();cardUpd()}
+drawComets(br);drawLand(br);lbl();info(sa);lvlUpd();cardUpd()}
 function info(sa){const ph=sa>0?"Jour":sa>-6?"Crépuscule civil":sa>-12?"Crépuscule nautique":sa>-18?"Crépuscule astronomique":"Nuit",key=new Date(T).toDateString()+lat+lon+(sel?sel.n:"");
 if(cache.k!=key){const ss=rise(getRD({k:1,n:"Soleil"}),-.833);cache={k:key,sun:ss,sel:sel?rise(getRD(sel),sel.k=="s"?-.833:0):null}}
 let h=`${new Date(T).toLocaleString("fr",{dateStyle:"medium",timeStyle:"short"})} · ${lat.toFixed(2)}°, ${lon.toFixed(2)}° — <b>${ph}</b><br>Soleil : lever ${hm(cache.sun[0])} · coucher ${hm(cache.sun[1])}`;
 if(sel){const r=getRD(sel)(T),a=hor(r[0],r[1],T);h+=`<br><b>${sel.n}</b> : hauteur ${(a[0]/R).toFixed(0)}° · azimut ${(a[1]/R).toFixed(0)}°${sel.t?" · "+sel.t:""}${sel.m!==undefined?" · mag "+sel.m:""}${sel.ill!==undefined?" · éclairée "+Math.round(sel.ill*100)+"%":""} · lever ${hm(cache.sel[0])} · coucher ${hm(cache.sel[1])}`}
-document.getElementById("top").innerHTML=h+"<br><small style='opacity:.7'>v27 · "+mwMsgB+" · "+mwMsgO+" · "+landMsg+"</small>";syncDT()}
+document.getElementById("top").innerHTML=h+"<br><small style='opacity:.7'>v28 · "+mwMsgB+" · "+mwMsgO+" · "+landMsg+"</small>";syncDT()}
 function syncDT(){const el=document.getElementById("dtl");if(el&&document.activeElement!==el){el.value=new Date(T-new Date(T).getTimezoneOffset()*6e4).toISOString().slice(0,16)}}
 function mLL(t){const n=jd(t)-2451545,Ml=(134.963+13.064993*n)*R,F=(93.272+13.22935*n)*R;return{lo:(218.316+13.176396*n)*R+6.289*R*Math.sin(Ml),la:5.128*R*Math.sin(F),l:sun(t).l}}
 const wr=x=>{x=x%(2*Math.PI);return x<0?x+2*Math.PI:x};
@@ -384,4 +384,37 @@ function amsgMW(t){const e=document.getElementById("mwm");if(e)e.textContent=t}
 async function vlFile(f){if(!f)return;const type=document.getElementById("mwt").value;try{await IDB.put("__mwbase",f);localStorage.mwtype=type}catch(e){amsgMW("Sauvegarde impossible, l'image ne sera valable que pour cette session")}mo=0;mla=0;sv();nShow();applyMW(f,type)}
 async function vlRestore(){try{await IDB.del("__mwbase");localStorage.removeItem("mwtype")}catch(e){}mo=0;mla=0;sv();location.reload()}
 (async()=>{nShow();try{const b=await IDB.get("__mwbase");if(b){const t=localStorage.mwtype||"gal";document.getElementById("mwt").value=t;applyMW(b,t,1)}}catch(e){}})();
+const KG=0.01720209895;
+function cometVec(c,jdt){const d=jdt-c.tp,q=c.q,e=c.e;let x,y;
+if(e<.99999){const a=q/(1-e),n=KG/Math.pow(a,1.5);let M=(n*d)%(2*Math.PI);if(M<0)M+=2*Math.PI;let E=e<.8?M:Math.PI;for(let k=0;k<40;k++){const f=E-e*Math.sin(E)-M;E-=f/(1-e*Math.cos(E));if(Math.abs(f)<1e-12)break}x=a*(Math.cos(E)-e);y=a*Math.sqrt(1-e*e)*Math.sin(E)}
+else if(e<=1.00001){const W=3*KG/Math.sqrt(2)*d/Math.pow(q,1.5),Y=Math.cbrt(W/2+Math.sqrt(W*W/4+1)),s=Y-1/Y,v=2*Math.atan(s),r=q*(1+s*s);x=r*Math.cos(v);y=r*Math.sin(v)}
+else{const a=q/(e-1),n=KG/Math.pow(a,1.5),M=n*d;let H=Math.asinh(M/e);for(let k=0;k<60;k++){const f=e*Math.sinh(H)-H-M;H-=f/(e*Math.cosh(H)-1);if(Math.abs(f)<1e-12)break}x=a*(e-Math.cosh(H));y=a*Math.sqrt(e*e-1)*Math.sinh(H)}
+const R=Math.PI/180,O=c.om*R,w=c.w*R,i=c.i*R,co=Math.cos(O),so=Math.sin(O),cw=Math.cos(w),sw=Math.sin(w),ci=Math.cos(i),si=Math.sin(i);
+return[x*(co*cw-so*sw*ci)-y*(co*sw+so*cw*ci),x*(so*cw+co*sw*ci)-y*(so*sw-co*cw*ci),x*sw*si+y*cw*si]}
+
+const COMETS_URL="https://raw.githubusercontent.com/oussa055-collab/Carte-de-ciel/main/comets.json";
+let COM=[],showCom=1,comMax=10,comInfo="";
+try{comMax=+localStorage.comMax||10}catch(e){}
+function cometPos(c,t){const jdt=jd(t),Sn=sun(t),H=cometVec(c,jdt),p=(jdt-2451545)/36525*1.396971*R,cp=Math.cos(p),sp=Math.sin(p),Hx=H[0]*cp-H[1]*sp,Hy=H[0]*sp+H[1]*cp,Hz=H[2],G=[Hx+Sn.r*Math.cos(Sn.l),Hy+Sn.r*Math.sin(Sn.l),Hz],r=Math.hypot(Hx,Hy,Hz),D=Math.hypot(G[0],G[1],G[2]),q=eq(G[0],G[1],G[2],Sn.e),m=(c.M1===null||c.M1===undefined)?99:c.M1+5*Math.log10(D)+(c.K1==null?10:c.K1)*Math.log10(r);return{ra:q[0],dec:q[1],m,r,D,G,Hn:[Hx/r,Hy/r,Hz/r],e:Sn.e}}
+function drawComets(br){if(!showCom||!COM.length||br>.55)return;ctx.save();ctx.font="bold 12px sans-serif";const zs=Math.sqrt(Math.min(zoom,9));
+COM.forEach(c=>{const q=cometPos(c,T);if(q.m>comMax)return;const h=hor(q.ra,q.dec,T);if(h[0]<-.05)return;const p=pr(h[0],h[1]);if(!p)return;
+const rr=Math.max(3,(11-q.m)*.9)*zs*.8;let L=Math.min(.8,.02*Math.pow(10,(8-q.m)/4))*Math.max(0,Math.min(1,(3.2-q.r)/1.2));
+if(L>0){const G2=[q.G[0]+q.Hn[0]*L,q.G[1]+q.Hn[1]*L,q.G[2]+q.Hn[2]*L],e2=eq(G2[0],G2[1],G2[2],q.e),h2=hor(e2[0],e2[1],T),p2=pr(h2[0],h2[1]);
+if(p2){const tail=(ang,len,wd,col)=>{let dx=p2[0]-p[0],dy=p2[1]-p[1];const c0=Math.cos(ang),s0=Math.sin(ang),ex=(dx*c0-dy*s0)*len,ey=(dx*s0+dy*c0)*len,ln=Math.hypot(ex,ey)||1,nx=-ey/ln*wd,ny=ex/ln*wd,gr=ctx.createLinearGradient(p[0],p[1],p[0]+ex,p[1]+ey);gr.addColorStop(0,"rgba("+col+",.6)");gr.addColorStop(1,"rgba("+col+",0)");ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(p[0]+nx,p[1]+ny);ctx.lineTo(p[0]+ex+nx*2.2,p[1]+ey+ny*2.2);ctx.lineTo(p[0]+ex-nx*2.2,p[1]+ey-ny*2.2);ctx.lineTo(p[0]-nx,p[1]-ny);ctx.closePath();ctx.fill()};
+tail(0,1,rr*.35,"120,190,255");tail(.22,.62,rr*.6,"255,230,170")}}
+const gr=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rr*1.6);gr.addColorStop(0,"rgba(235,255,245,.95)");gr.addColorStop(.35,"rgba(150,230,200,.45)");gr.addColorStop(1,"rgba(150,230,200,0)");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(p[0],p[1],rr*1.6,0,7);ctx.fill();
+ctx.fillStyle="#cfe";ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.4,rr*.25),0,7);ctx.fill();
+if(showN){ctx.fillStyle="#9fe";ctx.fillText(c.n.replace(/^[^(]*\(([^)]+)\)$/,"$1")+" ☄",p[0]+rr*1.6+3,p[1]+4)}
+hits.push({o:{n:c.n,k:"c",cm:c,ra:q.ra,dec:q.dec,m:+q.m.toFixed(1)},x:p[0],y:p[1]})});ctx.restore()}
+function comFmt(c){const q=cometPos(c,T),h=hor(q.ra,q.dec,T);return{c,q,alt:h[0]/R}}
+function goComet(i){const c=COM[i];if(!c)return;const q=cometPos(c,T),h=hor(q.ra,q.dec,T);sel={n:c.n,k:"c",cm:c,ra:q.ra,dec:q.dec,m:+q.m.toFixed(1)};az0=h[1]/R;alt0=Math.max(-25,Math.min(90,h[0]/R));setZ(Math.max(zoom,4));document.getElementById("cmp").style.display="none";if(h[0]>=0)togSt();draw()}
+function showComets(){const el=document.getElementById("cmp");if(el.style.display=="block"){el.style.display="none";return}
+const L=COM.map((c,i)=>({i,...comFmt(c)})).filter(x=>x.q.m<=comMax).sort((a,b)=>a.q.m-b.q.m);
+el.innerHTML="<b>☄️ Comètes</b> <small>"+comInfo+"</small><br><label>Magnitude max <select onchange=\"comMax=+this.value;try{localStorage.comMax=comMax}catch(e){};showComets();showComets();draw()\">"+[[6,"6 · œil nu"],[10,"10 · jumelles"],[14,"14 · télescope"]].map(o=>"<option value=\""+o[0]+"\""+(o[0]==comMax?" selected":"")+">"+o[1]+"</option>").join("")+"</select></label><label><input type=\"checkbox\" "+(showCom?"checked":"")+" onchange=\"showCom=this.checked?1:0;draw()\"> Afficher dans le ciel</label>"+(L.length?L.map(x=>"<button class=\"ci\" onclick=\"goComet("+x.i+")\">"+x.c.n+" · mag "+x.q.m.toFixed(1)+" · hauteur "+x.alt.toFixed(0)+"° · "+x.q.r.toFixed(2)+" UA du Soleil"+(x.alt<0?" (sous l'horizon)":"")+"</button>").join(""):"<br>Aucune comète à cette magnitude."+(COM.length?"":" Liste pas encore disponible (internet ?)"));el.style.display="block"}
+async function loadComets(){let j=null;try{const r=await fetch(COMETS_URL+"?t="+Date.now());if(r.ok){j=await r.json();try{localStorage.cometsJson=JSON.stringify(j)}catch(e){}}}catch(e){}
+if(!j){try{j=JSON.parse(localStorage.cometsJson||"null")}catch(e){}}
+if(!j||!j.comets)return;COM=j.comets;comInfo="liste du "+(j.updated||"?")+" (JPL)";
+try{const seen=JSON.parse(localStorage.comSeen||"null"),names=COM.map(c=>c.n);if(seen){const nw=COM.filter(c=>seen.indexOf(c.n)<0&&cometPos(c,Date.now()).m<=comMax);if(nw.length){const t=document.getElementById("cmt");t.innerHTML="☄️ <b>Nouvelle comète</b> : "+nw.map(c=>c.n+" (mag "+cometPos(c,Date.now()).m.toFixed(1)+")").join(" ، ")+"<br><small>Touche pour voir la liste</small>";t.style.display="block";setTimeout(()=>{t.style.display="none"},15000)}}localStorage.comSeen=JSON.stringify(names)}catch(e){}
+draw()}
+loadComets();
 </script></body></html>
