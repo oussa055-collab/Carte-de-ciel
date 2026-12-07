@@ -133,6 +133,28 @@ jobs:
           }
           GR
           npx cap sync android
+      - name: Icone de l'application
+        continue-on-error: true
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          src = Image.open("icon.png").convert("RGBA")
+          res = "android/app/src/main/res"
+          for d, sz in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+              p = "%s/mipmap-%s" % (res, d)
+              os.makedirs(p, exist_ok=True)
+              im = src.resize((sz, sz), Image.LANCZOS)
+              im.save(p + "/ic_launcher.png")
+              im.save(p + "/ic_launcher_round.png")
+              f = sz * 108 // 48
+              k = int(f * .80)
+              c = Image.new("RGBA", (f, f), (0, 0, 0, 0))
+              c.paste(src.resize((k, k), Image.LANCZOS), ((f - k) // 2, (f - k) // 2))
+              c.save(p + "/ic_launcher_foreground.png")
+          PY
+          sed -i 's/#FFFFFF/#0B1F6B/I' android/app/src/main/res/values/ic_launcher_background.xml || true
       - name: Compiler
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Publier
