@@ -65,11 +65,52 @@ jobs:
           cv2.imwrite("milkyway_nasa.jpg",(im[:,:,::-1]*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,93])
           PY
           rm -f starmap_2020_8k.exr starmap.pfm
+      - name: Cache images Messier
+        id: dsoc
+        uses: actions/cache@v4
+        with:
+          path: dso
+          key: messier-img-v1
+      - name: Images Messier (Wikipedia)
+        if: steps.dsoc.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p dso
+          python3 - <<'PY'
+          import json, time, urllib.parse, urllib.request
+          UA = {"User-Agent": "CarteDuCiel/1.0 (https://github.com/oussa055-collab/Carte-de-ciel)"}
+          def get(u):
+              for _ in range(3):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+                  except Exception:
+                      time.sleep(2)
+              return None
+          ok = 0
+          for n in range(1, 111):
+              api = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "redirects": 1, "prop": "pageimages", "piprop": "thumbnail", "pithumbsize": 1024, "titles": "Messier %d" % n})
+              d = get(api)
+              if not d:
+                  continue
+              try:
+                  pg = list(json.loads(d)["query"]["pages"].values())[0]
+                  u = pg["thumbnail"]["source"]
+              except Exception:
+                  continue
+              img = get(u)
+              if img:
+                  open("dso/M%d.img" % n, "wb").write(img)
+                  ok += 1
+              time.sleep(.3)
+          print("images Messier:", ok)
+          PY
       - name: Preparer le site
         run: |
           mkdir -p www
           cp index.html www/
           cp *.webp *.jpg *.png www/ 2>/dev/null || true
+          mkdir -p www/dso
+          cp dso/*.img www/dso/ 2>/dev/null || true
       - name: Projet Android
         run: |
           npm init -y
